@@ -1,104 +1,152 @@
-// RUSTATION //
+// RUSTATION V2.0//
 // ULTRAVIOLENCE //
-// 02/07/2026 //
+// main.rs //
+// 19/12/2026 //
 
 mod cpu;
 mod memory;
 mod bios;
 mod gpu;
-
+mod monitoring; // monitoring.rs
 
 use memory::ram::Ram;
 use bios::bios::BIOS;
 
+use sdl2::keyboard::Keycode;
+use sdl2::pixels::Color;
+use sdl2::rect::Rect;
+use sdl2::event::{Event, WindowEvent};
+use monitoring::Screen;
 
 extern crate sdl2;
 
-use sdl2::pixels::Color;
-use sdl2::event::Event;
-use sdl2::rect::Rect;
-use std::time::Duration;
-use std::time::Instant;
-use gpu::commands::draw_triangle; // Debug command to draw triangle
+const SCREEN_WIDTH: u32 = 800;
+const SCREEN_HEIGHT: u32 = 600;
 
-use crate::gpu::rasterizer::{Framebuffer, Vertex};
+fn main(){
 
+    let sdl_context = sdl2::init().unwrap(); // Initialise SDL2.
+    let ttf_context = sdl2::ttf::init().unwrap(); // Initialise TTF.
+    let video_subsystem = sdl_context.video().unwrap(); // Initialize the video_subsystem
+    let font = ttf_context.load_font("VCR_OSD_MONO.ttf", 24).unwrap(); // Initialize the true type font.
 
+    let screen = Screen::new(       // Creates Screen through Monitoring::Screen
+        "Monitoring".to_string(),
+        SCREEN_WIDTH, 
+        SCREEN_HEIGHT
+    );
 
+    let emu_screen = Screen::new(   // Creates the emulator screen through Monitoring::Screen
+        "RUSTATION V2".to_string(),
+        SCREEN_WIDTH,
+        SCREEN_HEIGHT
+    );
 
-fn main() -> Result<(), String> {
+    let window = screen.init_screen(&video_subsystem); // This creates the monitoring screen.
 
-    let start = Instant::now();
-    let elapsed = start.elapsed();
-    let mut fb = Framebuffer{width:640, height:480, pixels:vec![0; 640 * 480]};
-    //let color = 5;
+    let mut canvas = window.into_canvas()
+        .build()
+        .unwrap();
+
+    let monitoring_id = canvas.window().id(); // Gets window ID.
+    let mut canvas = Some(canvas);
+
+    let emu_window = emu_screen.init_screen(&video_subsystem);
+
+    let mut emu_canvas = emu_window.into_canvas()
+        .build()
+        .unwrap();
+    let emulator_id = emu_canvas.window().id();
+    let mut emu_canvas = Some(emu_canvas);
+
+    
+    let mut monitoring_open = true;
+    let mut emulator_open = true;
 
     println!("Rustation V2 Booting");
-    println!("Time Elapsed: {:?}", elapsed);
 
     let mut memory = Ram::new();
     memory.write(0x1234, 42);
-    println!("Memory at 0x1234: {}", memory.read(0x1234));
+    println!("Memory at 0x1234: {}", memory.read(0x1234)); //Prints value at 0x1234
+    // Should return 42.
 
     let bios = BIOS::load("SCPH7501.BIN").expect("failed to load BIOS");
     println!("SCPH7501.BIN loaded, size:{} bytes", bios.data.len());
 
-    let sdl_context = sdl2::init()?;
-    let video_subsystem = sdl_context.video()?;
-    let window= video_subsystem.window("RUSTATION", 800, 600)
-        .position_centered()
-        .build()
-        .map_err(|e| e.to_string())?;
-
-    let mut canvas = window.into_canvas().build().map_err(|e| e.to_string())?;
-
-    let ttf_context = sdl2::ttf::init().map_err(|e| e.to_string())?;
-    let font = ttf_context.load_font("VCR_OSD_MONO.ttf", 24)?;
+    let mut event_pump = sdl_context.event_pump().unwrap();
 
     
+    
 
-    let surface = font // Test 
-        .render("RUSTATION IS LOADING...")
-        .blended(Color::WHITE)
-        .unwrap();
+    println!("Monitoring ID: {}", monitoring_id);
+    println!("Emulator ID: {}", emulator_id);
+
+    'running: loop {        // Boiler plate loop code
+        for event in event_pump.poll_iter() {
+            match event {
+                Event::Quit { .. }
+                | Event::KeyDown {
+                    keycode: Some(Keycode::Escape),
+                    ..
+                } => break 'running,
+
+                Event::Window {
+                    window_id,
+                    win_event: WindowEvent::Close,
+                    ..
+                } => {
+
+                if window_id == monitoring_id {
+                    println!("Monitoring window requested closure");
+                    monitoring_open = false;
+                    canvas = None;
+                    println!("Monitoring window closed");
+                }
+                else if window_id == emulator_id {
+                    println!("RUSTATION window requested closure");
+                    emulator_open = false;
+                    emu_canvas = None;
+                    println!("Emulator window closed");
+                }
+                if !monitoring_open && !emulator_open {
+                    break 'running;
+                } 
+            },
+                _ => {}
+        }
+    
         
 
-    let texture_creator = canvas.texture_creator();
-    let texture = texture_creator
-        .create_texture_from_surface(&surface)
-        .unwrap();
+        if let Some(canvas) = canvas.as_mut() {
+            canvas.clear();
 
-    let target = Rect::new(20, 20, surface.width(), surface.height());
-    
 
-    let mut event_pump = sdl_context.event_pump()?;
-    'running: loop {
-        for event in event_pump.poll_iter() {
-            if let Event::Quit {..} = event {
-                break 'running;
-            }
+            monitoring::display_text(  // Ratchet way of doing this, cycle an array instead.
+                canvas,
+                &font,
+                &format!("BIOS COPIED TO MEMORY, {}KB", bios.data.len() / 1024), // Place holder text
+                20,
+                20,
+            );
+            monitoring::display_text(
+                canvas,
+                &font,
+                "[FUCK MODEXUS]: TRUE",
+                20,
+                50,
+            );
+            monitoring::display_text(
+                canvas,
+                &font,
+                "YOU'LL NEVER SEE IT COMING",
+                20,
+                70,
+            );
+            canvas.present();
         }
 
-        let v0 = Vertex {x: 100, y: 200};
-    
-        let v1 = Vertex {x: 200, y: 300};
-        let v2 = Vertex {x: 250, y: 250};
-
-        let color = 0xFFFF0000; // Colour of traingle
-        
-        
-        
-        draw_triangle(&mut fb, v0, v1, v2, color); // Doesn't draw to the screen
-        
-        ::std::thread::sleep(Duration::from_millis(100));
-        canvas.clear();
-
-        canvas.copy(&texture, None, Some(target)).unwrap();
-        canvas.present();
-
-        ::std::thread::sleep(Duration::from_millis(16));
+        }
     }
 
-    Ok(())
-
 }
+

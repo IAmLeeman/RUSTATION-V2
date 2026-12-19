@@ -1,5 +1,5 @@
 // Commands.rs
-// SUPAHAXOR //
+// SUPAHAXOR // ULTRAVIOLENCE
 // 18/07/2026 //
 
 
@@ -38,11 +38,11 @@ pub fn draw_triangle(
 
             if w0 >= 0 && w1 >= 0 && w2 >= 0 {
                 fb.set_pixel(x, y, color);
-                println!("{:X}", fb.pixels[v0.y as usize * fb.width + v0.x as usize]); // Writes to RAM
+                //println!("{:X}", fb.pixels[v0.y as usize * fb.width + v0.x as usize]); // Writes to RAM
                 pixels_drawn += 1;
             }
         }
     }
-    println!("Pixels drawn: {}", pixels_drawn)
+    //println!("Pixels drawn: {}", pixels_drawn)
 
 }

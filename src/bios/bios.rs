@@ -7,7 +7,7 @@ use std::fs;
 
 pub struct BIOS {
 
-    pub data: Vec<u8>,
+    pub data: Vec<u8>, //Needs to have it's own 512kb storage beginning at byte ""
 }
 
 impl BIOS{
