@@ -78,7 +78,15 @@ fn main(){
         Vertex {x:200, y:400},
         Vertex {x:500, y:400},
         Vertex {x:350, y:500},
-        0xFF00FF00, 
+        0x00FF00FF,  // Green
+    );
+
+    gpu::commands::draw_triangle(
+        &mut framebuffer,
+        Vertex {x:500, y: 467},
+        Vertex {x:400, y: 100},
+        Vertex {x: 200, y: 250},
+        0xFF0000FF, // Red
     );
 
     println!("First pixel: {:08X}", framebuffer.pixels[0]); // Should return a value which isn't zero
@@ -141,7 +149,13 @@ fn main(){
                 else if window_id == emulator_id {
                     println!("RUSTATION window requested closure");
                     emulator_open = false;
-                    emu_canvas = None;
+                    let window = emu_canvas.as_ref().unwrap().window();
+                    
+                    if let Some(mut c) = emu_canvas.take() { // Workaround for screen not closing.
+                        c.window_mut().hide();
+                        drop(c);
+                    }
+                    
                     println!("Emulator window closed");
                 }
                 if !monitoring_open && !emulator_open {

@@ -1,8 +1,9 @@
 // RUSTATION-V2 //
 // Commands.rs
 // SUPAHAXOR // ULTRAVIOLENCE // 
-// 19/12/2026 //
+// 21/12/2026 //
 
+// FOR TEST PURPOSES
 
 use crate::gpu::rasterizer::Framebuffer;
 use crate::gpu::rasterizer::Vertex;
@@ -27,6 +28,12 @@ pub fn draw_triangle(
     let max_y = v0.y.max(v1.y).max(v2.y);
 
     let mut pixels_drawn = 0;
+    let area = edge(&v0, &v1, &v2);
+
+    if area == 0 {
+        return;
+    }
+    let sign = area.signum();
 
     for y in min_y..=max_y {
         for x in min_x..=max_x {
@@ -37,7 +44,9 @@ pub fn draw_triangle(
             let w1 = edge(&v2, &v0, &p);
             let w2 = edge(&v0, &v1, &p);
 
-            if w0 <= 0 && w1 <= 0 && w2 <= 0 {
+            if w0 * sign >= 0 &&
+                w1 * sign >= 0 &&
+                w2 * sign >= 0 {
                 fb.set_pixel(x, y, color);
                 println!("{:X}", fb.pixels[v0.y as usize * fb.width + v0.x as usize]);
                 pixels_drawn += 1;
