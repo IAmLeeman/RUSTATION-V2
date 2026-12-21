@@ -56,3 +56,28 @@ pub fn draw_triangle(
     println!("Pixels drawn: {}", pixels_drawn)
 
 }
+
+pub fn draw_square(     // Draws two triangles to form a square
+    fb: &mut Framebuffer,
+    v0: Vertex,
+    v1: Vertex, // V1 = V5
+    v2: Vertex,
+    v3: Vertex, // V3 = V6
+    color: u32,
+) {
+    draw_triangle(
+        fb,
+        v0,
+        v1,
+        v2,
+        color,
+    );
+    draw_triangle(
+        fb,
+        v1,
+        v2,
+        v3,
+        color,
+    );
+
+}

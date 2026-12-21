@@ -86,7 +86,18 @@ fn main(){
         Vertex {x:500, y: 467},
         Vertex {x:400, y: 100},
         Vertex {x: 200, y: 250},
-        0xFF0000FF, // Red
+        0xFF00FFFF, // Blue
+    );
+    
+    // Two triangles can become a square
+
+    gpu::commands::draw_square(
+        &mut framebuffer,
+        Vertex {x: 200, y: 200},
+        Vertex {x: 500, y: 200},
+        Vertex {x: 200, y: 500},
+        Vertex {x: 500, y: 500},
+        0xFF0000FF,
     );
 
     println!("First pixel: {:08X}", framebuffer.pixels[0]); // Should return a value which isn't zero

@@ -1,10 +1,10 @@
 // Custom rasterizer //
 // ULTRAVIOLENCE //
 // SUPAHAXOR //
-// 19/12/2026 //
+// 21/12/2026 //
 
 
-
+#[derive(Clone, Copy)]
 pub struct Vertex {
     pub x: i32,
     pub y: i32,
