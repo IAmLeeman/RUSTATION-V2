@@ -1,6 +1,7 @@
+// RUSTATION-V2 //
 // Commands.rs
-// SUPAHAXOR // ULTRAVIOLENCE
-// 18/07/2026 //
+// SUPAHAXOR // ULTRAVIOLENCE // 
+// 19/12/2026 //
 
 
 use crate::gpu::rasterizer::Framebuffer;
@@ -20,7 +21,7 @@ pub fn draw_triangle(
     color: u32,
 ) {
     let min_x = v0.x.min(v1.x).min(v2.x);
-    let max_x = v0.x.max(v1.x).min(v2.x);
+    let max_x = v0.x.max(v1.x).max(v2.x);
 
     let min_y = v0.y.min(v1.y).min(v2.y);
     let max_y = v0.y.max(v1.y).max(v2.y);
@@ -36,13 +37,13 @@ pub fn draw_triangle(
             let w1 = edge(&v2, &v0, &p);
             let w2 = edge(&v0, &v1, &p);
 
-            if w0 >= 0 && w1 >= 0 && w2 >= 0 {
+            if w0 <= 0 && w1 <= 0 && w2 <= 0 {
                 fb.set_pixel(x, y, color);
-                //println!("{:X}", fb.pixels[v0.y as usize * fb.width + v0.x as usize]); // Writes to RAM
+                println!("{:X}", fb.pixels[v0.y as usize * fb.width + v0.x as usize]);
                 pixels_drawn += 1;
             }
         }
     }
-    //println!("Pixels drawn: {}", pixels_drawn)
+    println!("Pixels drawn: {}", pixels_drawn)
 
 }
